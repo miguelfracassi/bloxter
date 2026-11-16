@@ -1935,3 +1935,22 @@ img { display: block; max-width: 100%; }
 .kbd-card > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
 .kbd-card kbd { font: 600 12px/1 inherit; letter-spacing: .08em; padding: 5px 9px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 8px; background: var(--hover); white-space: pre; }
 .kbd-card .btn { justify-self: end; margin-top: 6px; }
+
+/* ===== Landing ===== */
+.hero-pills { list-style: none; padding: 0; margin: 26px 0 0; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.hero-pills li { font-size: 13px; color: var(--fg2); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; }
+.land-sec { width: min(980px, 100%); margin: 72px auto 0; text-align: center; }
+.land-sec h2 { font-size: clamp(22px, 4vw, 30px); letter-spacing: -.02em; margin: 0 0 28px; }
+.land-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; text-align: left; }
+.land-card { border: 1px solid var(--line); background: var(--card); border-radius: 20px; padding: 22px; }
+.land-card h3 { font-size: 16px; margin: 14px 0 6px; }
+.land-card p { font-size: 14px; color: var(--fg2); margin: 0; line-height: 1.55; }
+.land-ic { width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; background: var(--hover); }
+.land-ic svg { width: 22px; height: 22px; }
+.land-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; text-align: left; }
+.land-steps li { display: flex; gap: 14px; align-items: flex-start; border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+.land-steps b { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-items: center; font-size: 15px; }
+.land-steps h3 { font-size: 16px; margin: 0 0 4px; }
+.land-steps p { font-size: 14px; color: var(--fg2); margin: 0; line-height: 1.5; }
+.land-final { margin-bottom: 40px; }
+body[data-page='landing'] .pub-main { flex-direction: column; justify-content: flex-start; padding-top: 7vh; }
