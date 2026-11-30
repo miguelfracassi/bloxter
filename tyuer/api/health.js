@@ -9,7 +9,7 @@ module.exports = async (req, res) => {
     node: process.version,
     recebido: { method: req.method, url: req.url },
     env: {
-      DATABASE_URL: !!process.env.DATABASE_URL,
+      DATABASE_URL: !!(process.env.DATABASE_URL || process.env.POSTGRES_URL),
       JWT_SECRET: !!process.env.JWT_SECRET,
       JWT_SECRET_len_ok: (process.env.JWT_SECRET || '').length >= 16,
     },

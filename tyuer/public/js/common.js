@@ -540,36 +540,6 @@
     document.documentElement.setAttribute('data-appearance', state.appearance);
     document.querySelectorAll('[data-act="appearanceset"]').forEach((button) => button.classList.toggle('on', button.dataset.val === state.appearance));
   }
-  function maybeShowLiquidGlassInvite(access, attempt = 0) {
-    if (!access || !access.liquid_glass_prompt || !state.features.liquid_glass) return;
-    const key = `bx_liquid_glass_invite_${state.me ? state.me.id : 'guest'}`;
-    if (store.get(key)) return;
-    if (document.querySelector('.bx-modal, #bx-notif-ask, #bx-onboarding, .bx-install-sheet')) {
-      if (attempt < 10) setTimeout(() => maybeShowLiquidGlassInvite(access, attempt + 1), 1400);
-      return;
-    }
-    const invite = document.createElement('div');
-    invite.className = 'bx-glass-invite';
-    invite.innerHTML = `<section class="bx-glass-invite-card" role="dialog" aria-modal="true" aria-labelledby="bx-glass-title" aria-describedby="bx-glass-copy">
-      <span class="bx-glass-orb" aria-hidden="true">◌</span>
-      <h2 id="bx-glass-title">Que tal deixar mais moderno?</h2>
-      <p id="bx-glass-copy">Ative o modo Liquid Glass e aproveite. Você pode voltar ao modo normal a qualquer momento em Configurações → Acessibilidade → <a href="/settings#accessibility">Aparência</a>.</p>
-      <div class="bx-glass-actions"><button class="btn" type="button" data-glass-choice="activate">Ativar</button><button class="btn ghost" type="button" data-glass-choice="later">Agora não</button></div>
-    </section>`;
-    const close = () => invite.remove();
-    invite.addEventListener('click', (event) => {
-      if (event.target === invite) { store.set(key, 'later'); close(); }
-    });
-    invite.querySelector('[data-glass-choice="activate"]').addEventListener('click', () => {
-      store.set(key, 'activated');
-      applyAppearance('liquid');
-      close();
-      toast('Liquid Glass ativado. Você pode voltar para Normal em Acessibilidade → Aparência.');
-    });
-    invite.querySelector('[data-glass-choice="later"]').addEventListener('click', () => { store.set(key, 'later'); close(); });
-    invite.querySelector('a').addEventListener('click', () => { store.set(key, 'settings'); });
-    document.body.appendChild(invite);
-  }
 
   /* =====================================================
      API
@@ -1141,6 +1111,7 @@
           <nav class="nav">
             <a href="/home" data-nav="home">${ICON.home}<span class="lbl" data-t="nav.home"></span></a>
             <a href="/search" data-nav="search">${ICON.search}<span class="lbl" data-t="nav.search"></span></a>
+            <a href="/arena" data-nav="arena"><span class="lbl">Arena</span></a>
             <a href="/notifications" data-nav="notifications">${ICON.bell}<span class="lbl" data-t="nav.notifications"></span><span class="badge" data-badge-notif></span></a>
             <a href="/messages" data-nav="messages">${ICON.msg}<span class="lbl" data-t="nav.messages"></span><span class="badge" data-badge></span></a>
             <a href="${esc(mine)}" data-nav="profile">${ICON.user}<span class="lbl" data-t="nav.profile"></span></a>
@@ -1173,6 +1144,7 @@
         <a href="/settings" data-nav="settings" aria-label="Settings">${ICON.cog}</a>
       </nav>
       <div class="menu-pop" id="menu-pop" hidden role="menu">
+        <a href="/arena" data-nav="arena" role="menuitem"><span>Arena</span></a>
         <a href="/notifications" data-nav="notifications" role="menuitem">${ICON.bell}<span data-t="nav.notifications"></span><span class="badge" data-badge-notif></span></a>
         <a href="/messages" data-nav="messages" role="menuitem">${ICON.msg}<span data-t="nav.conversations"></span><span class="badge" data-badge></span></a>
       </div>`;
@@ -2638,7 +2610,6 @@
     if (shell === 'app') {
       appShell();
       setActiveNav(active);
-      if (!adminPage) setTimeout(() => maybeShowLiquidGlassInvite(siteAccess), 1800);
       if (state.me && !state.me.onboarding_done) setTimeout(() => openOnboarding(state.me), 0);
       else if (state.me) {
         loadNewFeatures().then((nf) => {
@@ -2650,7 +2621,6 @@
       return $('#view');
     }
     const view = publicShell();
-    if (!adminPage) setTimeout(() => maybeShowLiquidGlassInvite(siteAccess), 1800);
     if (state.me && !state.me.onboarding_done) setTimeout(() => openOnboarding(state.me), 0);
     return view;
   }

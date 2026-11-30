@@ -33,7 +33,7 @@ A rede social feita para quem vive o roleplay. Preto e branco, fonte Poppins, te
 ## Como colocar no ar (Vercel + Neon)
 
 1. Suba esta pasta para um repositório no GitHub e importe na Vercel.
-2. Na Vercel: **Storage → Create → Neon** e conecte ao projeto (isso cria a variável `DATABASE_URL`).
+2. Banco: **Neon** (Vercel → Storage → Create → Neon) ou **Supabase** (grátis). Em qualquer caso, a variável `DATABASE_URL` precisa apontar para o Postgres. No Supabase use a *Connection string* do **Transaction pooler** (porta 6543).
 3. Em **Settings → Environment Variables**, crie `JWT_SECRET` (veja `.env.example`).
 4. Faça o deploy. As tabelas são criadas sozinhas na primeira requisição (o `schema.sql` é só referência). O site inicia fechado e a opção de abrir para todos fica em `/administracao`. A área administrativa pode acessar o site fechado usando o botão de entrada como administrador.
 

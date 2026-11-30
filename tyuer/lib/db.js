@@ -1,11 +1,34 @@
-const { neon } = require('@neondatabase/serverless');
-
+// Aceita qualquer Postgres: Neon (driver HTTP) ou Supabase/outros (driver "pg").
+// O endereço vem de DATABASE_URL (ou POSTGRES_URL, que a Vercel cria na integração com o Supabase).
 let sql;
+
+function databaseUrl() {
+  return process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+}
+
+function makePgSql(url) {
+  const { Pool } = require('pg');
+  const local = /@(localhost|127\.0\.0\.1)(:|\/)/.test(url);
+  const pool = new Pool({
+    connectionString: url,
+    ssl: local ? false : { rejectUnauthorized: false },
+    max: 3, // função serverless: poucas conexões por instância (use a URL do pooler, porta 6543)
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 8000,
+  });
+  pool.on('error', () => {}); // conexão ociosa derrubada pelo servidor não deve derrubar a função
+  // Mesma forma do driver do Neon: sql`SELECT ... ${valor}` devolve a lista de linhas.
+  return (strings, ...values) => {
+    const text = strings.reduce((acc, part, i) => acc + '$' + i + part);
+    return pool.query(text, values).then((r) => r.rows);
+  };
+}
+
 function getSql() {
   if (!sql) {
-    const url = process.env.DATABASE_URL;
+    const url = databaseUrl();
     if (!url) throw new Error('DATABASE_URL não configurada');
-    sql = neon(url);
+    sql = /neon\.tech/i.test(url) ? require('@neondatabase/serverless').neon(url) : makePgSql(url);
   }
   return sql;
 }
@@ -126,7 +149,6 @@ async function createAll() {
   await s`CREATE INDEX IF NOT EXISTS comments_post_idx ON comments (post_id, id)`;
   // Contagens e checagens por post/seguido não tinham índice (a chave primária começa por user_id): varriam a tabela inteira.
   await s`CREATE INDEX IF NOT EXISTS likes_post_idx ON likes (post_id)`;
-  await s`CREATE INDEX IF NOT EXISTS follows_followee_idx ON follows (followee_id)`;
   await s`CREATE INDEX IF NOT EXISTS comments_user_idx ON comments (user_id, id DESC)`;
   // Respostas: parent_id aponta para o comentário principal (a conversa fica agrupada nele);
   // reply_to_uid é a pessoa a quem a resposta se dirige. Curtidas de comentário em tabela própria.
@@ -154,6 +176,7 @@ async function createAll() {
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (follower_id, followee_id)
   )`;
+  await s`CREATE INDEX IF NOT EXISTS follows_followee_idx ON follows (followee_id)`;
   await s`CREATE TABLE IF NOT EXISTS messages (
     id SERIAL PRIMARY KEY,
     sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
