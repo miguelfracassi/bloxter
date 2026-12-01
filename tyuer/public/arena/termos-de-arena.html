@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark" data-appearance="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#000">
+  <title>Termos de eventos · Arena Bloxter</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .terms-page{max-width:820px;margin:0 auto;padding:clamp(24px,6vw,64px) 18px 80px}
+    .terms-card{border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,48px);background:var(--card)}
+    .terms-kicker{color:var(--fg2);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+    .terms-card h1{font-size:clamp(34px,7vw,56px);letter-spacing:-.06em;line-height:1.05;margin:12px 0}
+    .terms-intro,.terms-card p,.terms-card li{color:var(--fg2);line-height:1.75}
+    .terms-card h2{font-size:19px;margin:28px 0 8px;letter-spacing:-.025em}
+    .terms-card ul{padding-left:22px}
+    .terms-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+    .terms-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;color:var(--fg);text-decoration:none}
+    .terms-actions a:first-child{background:var(--fg);color:var(--bg)}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="/js/common.js"></script>
+  <script>
+    (async()=>{
+      const view=await BX.init({auth:'any',shell:'public'});
+      if(!view)return;
+      document.title='Termos de eventos · Arena Bloxter';
+      view.innerHTML=`<main class="terms-page"><article class="terms-card">
+        <span class="terms-kicker">Arena · Regras para eventos</span>
+        <h1>Termos de eventos</h1>
+        <p class="terms-intro">Leia estas condições antes de divulgar ou realizar um evento relacionado à Arena. O envio de uma solicitação de agendamento significa que você concorda com elas.</p>
+
+        <h2>1. Agendamento obrigatório</h2>
+        <p>Todo evento precisa ser solicitado e agendado previamente com a equipe da Bloxter. A solicitação deve informar a data, o horário, os responsáveis, o formato e as necessidades do evento. Aguarde a confirmação antes de anunciar que o evento está aprovado ou usar qualquer espaço, canal ou recurso disponibilizado pela equipe.</p>
+
+        <h2>2. Estrutura e palco</h2>
+        <p>A Bloxter não cria, fornece nem monta um palco próprio para o evento. A organização responsável deve providenciar a estrutura e cuidar da montagem, operação e desmontagem do palco e dos demais recursos necessários.</p>
+
+        <h2>3. Materiais obrigatórios</h2>
+        <p>Ao solicitar o agendamento, anexe imagens atuais e claras do palco ou cenário que será usado e um plano da organização do evento. O plano deve identificar responsáveis e explicar como serão conduzidos a programação, o acesso do público e a moderação.</p>
+        <ul>
+          <li>Sem as imagens do palco e as informações de organização, a solicitação fica incompleta e não será aprovada.</li>
+          <li>Se o evento acontecer sem os materiais exigidos ou em desacordo com o que foi aprovado, ele poderá ser cancelado.</li>
+          <li>Envie atualizações para a equipe caso o palco, os responsáveis ou a programação mudem depois da aprovação.</li>
+        </ul>
+
+        <h2>4. Uso do nome e da identidade da Bloxter</h2>
+        <p>O evento não pode ser apresentado de forma que gere confusão sobre quem o organiza, patrocina ou apoia. Não use “Bloxter”, “A Bloxter”, “Arena” ou “A Arena” no nome, título, identidade visual ou divulgação para sugerir que o evento é oficial, organizado ou endossado pela Bloxter sem autorização expressa da equipe.</p>
+        <p>Quando houver autorização para mencionar a plataforma, deixe claro que a Bloxter/Arena é apenas o espaço ou canal de divulgação, conforme o que tiver sido aprovado. Não use logotipo, símbolos ou materiais da marca sem autorização.</p>
+
+        <h2>5. Conduta e cancelamento</h2>
+        <p>Os responsáveis devem manter a organização, seguir as regras da comunidade e agir para evitar assédio, discriminação, golpes, conteúdo ilegal ou interrupções intencionais. A equipe pode suspender ou cancelar o evento se houver risco à comunidade, descumprimento destes termos ou informações incorretas na solicitação.</p>
+
+        <h2>6. Responsabilidade da organização</h2>
+        <p>Quem solicita o evento é responsável por obter as permissões necessárias, revisar os materiais enviados e garantir que participantes e colaboradores conheçam as regras. O agendamento não transfere à Bloxter a responsabilidade pela produção, pelo palco ou pela condução do evento.</p>
+
+        <div class="terms-actions"><a href="/arena">Voltar para Arena</a><a href="/support">Falar com o suporte</a></div>
+      </article></main>`;
+    })().catch(error=>{
+      console.error('Termos da Arena:',error);
+      document.getElementById('root').innerHTML='<main class="terms-page"><article class="terms-card"><h1>Termos da Arena</h1><p>Não foi possível carregar esta página. Atualize para tentar novamente.</p><a href="/arena">Voltar para Arena</a></article></main>';
+    });
+  </script>
+</body>
+</html>
