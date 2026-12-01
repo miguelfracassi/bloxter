@@ -297,7 +297,7 @@ module.exports = async (req, res) => {
 
     // Recursos que a administração libera para todos (inclui a aparência Liquid Glass).
     // Ficam na tabela site_settings (feature_<nome> = 'true'/'false') e começam bloqueados.
-    const FEATURES = ['comments', 'likes', 'hashtags', 'discord', 'liquid_glass'];
+    const FEATURES = ['comments', 'likes', 'hashtags', 'discord'];
     const featureRows = async () => {
       const rows = await sql`SELECT setting_key, setting_value FROM site_settings WHERE setting_key LIKE 'feature%'`;
       return Object.fromEntries(rows.map((r) => [r.setting_key, r.setting_value]));
@@ -306,7 +306,7 @@ module.exports = async (req, res) => {
     const featuresFor = async () => {
       const v = await featureRows();
       const preview = isAdminPreview(req);
-      return Object.fromEntries(FEATURES.map((f) => [f, preview || v[`feature_${f}`] === 'true']));
+      return { ...Object.fromEntries(FEATURES.map((f) => [f, preview || v[`feature_${f}`] === 'true'])), liquid_glass: false };
     };
     const requireFeature = async (name) => {
       if (!(await featuresFor())[name]) throw new HttpError(403, 'feature_locked');
@@ -657,10 +657,10 @@ module.exports = async (req, res) => {
     }
 
     if (a === 'site' && b === 'status' && method === 'GET') {
-      const [settings, siteFeatures] = await Promise.all([sql`SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('access_open','liquid_glass_prompt_enabled','maintenance_enabled','maintenance_responsible','maintenance_reason','maintenance_updates')`, featuresFor()]);
+      const [settings, siteFeatures] = await Promise.all([sql`SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('access_open','maintenance_enabled','maintenance_responsible','maintenance_reason','maintenance_updates')`, featuresFor()]);
       const values = Object.fromEntries(settings.map((row) => [row.setting_key, row.setting_value]));
       res.setHeader('Cache-Control', 'no-store');
-      return send({ features: siteFeatures, access_open: values.access_open === 'true', liquid_glass_prompt: values.liquid_glass_prompt_enabled === 'true', admin_bypass: isAdminPreview(req), opening: '25/10 às 20:00', maintenance: { enabled: values.maintenance_enabled === 'true', responsible: values.maintenance_responsible || 'Equipe Bloxter', reason: values.maintenance_reason || 'Atualizações', updates: values.maintenance_updates || '' } });
+      return send({ features: siteFeatures, access_open: values.access_open === 'true', liquid_glass_prompt: false, admin_bypass: isAdminPreview(req), opening: '25/10 às 20:00', maintenance: { enabled: values.maintenance_enabled === 'true', responsible: values.maintenance_responsible || 'Equipe Bloxter', reason: values.maintenance_reason || 'Atualizações', updates: values.maintenance_updates || '' } });
     }
 
     // Comentário -> JSON. "author_liked": o dono do post curtiu (aparece a foto dele + coração).
@@ -1411,26 +1411,18 @@ module.exports = async (req, res) => {
         return send({ enabled: d.enabled });
       }
       if (b === 'site-access' && method === 'GET') {
-        const rows = await sql`SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('access_open','liquid_glass_prompt_enabled')`;
+        const rows = await sql`SELECT setting_key, setting_value FROM site_settings WHERE setting_key = 'access_open'`;
         const settings = Object.fromEntries(rows.map((row) => [row.setting_key, row.setting_value]));
-        return send({ access_open: settings.access_open === 'true', liquid_glass_prompt: settings.liquid_glass_prompt_enabled === 'true' });
+        return send({ access_open: settings.access_open === 'true', liquid_glass_prompt: false });
       }
       if (b === 'site-access' && method === 'PATCH') {
         const d = readBody(req);
-        if (typeof d.access_open === 'boolean') await sql`INSERT INTO site_settings (setting_key, setting_value) VALUES ('access_open', ${String(d.access_open)}) ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value`;
+        if (typeof d.access_open !== 'boolean') throw new HttpError(400, 'invalid_setting');
+        await sql`INSERT INTO site_settings (setting_key, setting_value) VALUES ('access_open', ${String(d.access_open)}) ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value`;
         accessCache = null;
-        if (typeof d.liquid_glass_prompt === 'boolean') {
-          await sql`INSERT INTO site_settings (setting_key, setting_value) VALUES ('liquid_glass_prompt_enabled', ${String(d.liquid_glass_prompt)}) ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value`;
-          if (d.liquid_glass_prompt) {
-            const [feature] = await sql`SELECT setting_value FROM site_settings WHERE setting_key = 'feature_liquid_glass'`;
-            await sql`INSERT INTO site_settings (setting_key, setting_value) VALUES ('feature_liquid_glass', 'true') ON CONFLICT (setting_key) DO UPDATE SET setting_value = 'true'`;
-            if (!feature || feature.setting_value !== 'true') await sql`INSERT INTO site_settings (setting_key, setting_value) VALUES ('feature_liquid_glass_at', ${new Date().toISOString()}) ON CONFLICT (setting_key) DO UPDATE SET setting_value = EXCLUDED.setting_value`;
-          }
-        }
-        if (typeof d.access_open !== 'boolean' && typeof d.liquid_glass_prompt !== 'boolean') throw new HttpError(400, 'invalid_setting');
-        const rows = await sql`SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('access_open','liquid_glass_prompt_enabled')`;
+        const rows = await sql`SELECT setting_key, setting_value FROM site_settings WHERE setting_key = 'access_open'`;
         const settings = Object.fromEntries(rows.map((row) => [row.setting_key, row.setting_value]));
-        return send({ access_open: settings.access_open === 'true', liquid_glass_prompt: settings.liquid_glass_prompt_enabled === 'true' });
+        return send({ access_open: settings.access_open === 'true', liquid_glass_prompt: false });
       }
 
       // Componentes V2 criados no painel: a sessão admin cria, o bot reivindica e confirma a entrega.
