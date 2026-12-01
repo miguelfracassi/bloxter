@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#fff">
-  <title>Termos de eventos · Arena Bloxter</title>
+  <title>Termos de eventos · Tyuer Bloxter</title>
   <link rel="stylesheet" href="/style.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,11 +30,11 @@
     (async()=>{
       const view=await BX.init({auth:'any',shell:'public'});
       if(!view)return;
-      document.title='Termos de eventos · Arena Bloxter';
+      document.title='Termos de eventos · Tyuer Bloxter';
       view.innerHTML=`<main class="terms-page"><article class="terms-card">
-        <span class="terms-kicker">Arena · Regras para eventos</span>
+        <span class="terms-kicker">Tyuer · Regras para eventos</span>
         <h1>Termos de eventos</h1>
-        <p class="terms-intro">Leia estas condições antes de divulgar ou realizar um evento relacionado à Arena. O envio de uma solicitação de agendamento significa que você concorda com elas.</p>
+        <p class="terms-intro">Leia estas condições antes de divulgar ou realizar um evento relacionado à Tyuer. O envio de uma solicitação de agendamento significa que você concorda com elas.</p>
 
         <h2>1. Agendamento obrigatório</h2>
         <p>Todo evento precisa ser solicitado e agendado previamente com a equipe da Bloxter. A solicitação deve informar a data, o horário, os responsáveis, o formato e as necessidades do evento. Aguarde a confirmação antes de anunciar que o evento está aprovado ou usar qualquer espaço, canal ou recurso disponibilizado pela equipe.</p>
@@ -51,8 +51,8 @@
         </ul>
 
         <h2>4. Uso do nome e da identidade da Bloxter</h2>
-        <p>O evento não pode ser apresentado de forma que gere confusão sobre quem o organiza, patrocina ou apoia. Não use “Bloxter”, “A Bloxter”, “Arena” ou “A Arena” no nome, título, identidade visual ou divulgação para sugerir que o evento é oficial, organizado ou endossado pela Bloxter sem autorização expressa da equipe.</p>
-        <p>Quando houver autorização para mencionar a plataforma, deixe claro que a Bloxter/Arena é apenas o espaço ou canal de divulgação, conforme o que tiver sido aprovado. Não use logotipo, símbolos ou materiais da marca sem autorização.</p>
+        <p>O evento não pode ser apresentado de forma que gere confusão sobre quem o organiza, patrocina ou apoia. Não use “Bloxter”, “A Bloxter”, “Tyuer” ou “A Tyuer” no nome, título, identidade visual ou divulgação para sugerir que o evento é oficial, organizado ou endossado pela Bloxter sem autorização expressa da equipe.</p>
+        <p>Quando houver autorização para mencionar a plataforma, deixe claro que a Bloxter/Tyuer é apenas o espaço ou canal de divulgação, conforme o que tiver sido aprovado. Não use logotipo, símbolos ou materiais da marca sem autorização.</p>
 
         <h2>5. Conduta e cancelamento</h2>
         <p>Os responsáveis devem manter a organização, seguir as regras da comunidade e agir para evitar assédio, discriminação, golpes, conteúdo ilegal ou interrupções intencionais. A equipe pode suspender ou cancelar o evento se houver risco à comunidade, descumprimento destes termos ou informações incorretas na solicitação.</p>
@@ -60,11 +60,11 @@
         <h2>6. Responsabilidade da organização</h2>
         <p>Quem solicita o evento é responsável por obter as permissões necessárias, revisar os materiais enviados e garantir que participantes e colaboradores conheçam as regras. O agendamento não transfere à Bloxter a responsabilidade pela produção, pelo palco ou pela condução do evento.</p>
 
-        <div class="terms-actions"><a href="/arena">Voltar para Arena</a><a href="/support">Falar com o suporte</a></div>
+        <div class="terms-actions"><a href="/tyuer">Voltar para Tyuer</a><a href="/support">Falar com o suporte</a></div>
       </article></main>`;
     })().catch(error=>{
-      console.error('Termos da Arena:',error);
-      document.getElementById('root').innerHTML='<main class="terms-page"><article class="terms-card"><h1>Termos da Arena</h1><p>Não foi possível carregar esta página. Atualize para tentar novamente.</p><a href="/arena">Voltar para Arena</a></article></main>';
+      console.error('Termos da Tyuer:',error);
+      document.getElementById('root').innerHTML='<main class="terms-page"><article class="terms-card"><h1>Termos da Tyuer</h1><p>Não foi possível carregar esta página. Atualize para tentar novamente.</p><a href="/tyuer">Voltar para Tyuer</a></article></main>';
     });
   </script>
 </body>

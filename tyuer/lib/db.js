@@ -421,6 +421,25 @@ async function createAll() {
     signed_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`;
   await s`CREATE INDEX IF NOT EXISTS team_contracts_signed_idx ON team_contracts (signed_at DESC, id DESC)`;
+  // Tyuer: pedidos de agendamento de eventos e as imagens enviadas neles (data URL).
+  await s`CREATE TABLE IF NOT EXISTS tyuer_images (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    data TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`;
+  await s`CREATE TABLE IF NOT EXISTS tyuer_events (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    event_date TEXT NOT NULL,
+    event_time TEXT NOT NULL,
+    name TEXT NOT NULL,
+    wants_lights BOOLEAN NOT NULL DEFAULT false,
+    status TEXT NOT NULL DEFAULT 'pendente',
+    data TEXT NOT NULL DEFAULT '{}',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`;
+  await s`CREATE UNIQUE INDEX IF NOT EXISTS tyuer_events_date_uniq ON tyuer_events (event_date) WHERE status <> 'recusado'`;
   // Denúncias de posts e contas (botão ⋯). O post fica registrado mesmo se for apagado depois (SET NULL).
   await s`CREATE TABLE IF NOT EXISTS reports (
     id SERIAL PRIMARY KEY,

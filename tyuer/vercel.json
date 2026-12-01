@@ -9,8 +9,8 @@
   "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/arena",
-      "destination": "/arena.html"
+      "source": "/tyuer",
+      "destination": "/tyuer.html"
     },
     {
       "source": "/api/:path*",
