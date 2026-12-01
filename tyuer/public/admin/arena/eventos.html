@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR" data-theme="light" data-appearance="normal"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff"><meta name="robots" content="noindex"><title>Eventos da Tyuer · Admin</title><link rel="stylesheet" href="/style.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/tyuer/flow.css"></head><body><div id="root"></div><div id="toast" class="toast" role="status"></div><script src="/js/common.js"></script><script>
+<!doctype html><html lang="pt-BR" data-theme="light" data-appearance="normal"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff"><meta name="robots" content="noindex"><title>Eventos da Arena · Admin</title><link rel="stylesheet" href="/style.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/arena/flow.css"></head><body><div id="root"></div><div id="toast" class="toast" role="status"></div><script src="/js/common.js"></script><script>
 (async()=>{
 const v=await BX.init({auth:'any',shell:'public'});if(!v)return;
 document.documentElement.setAttribute('data-theme','light');
@@ -6,20 +6,20 @@ const esc=BX.esc,fmt=s=>s.split('-').reverse().join('/');
 let filter='todos',events=[];
 const days=d=>Math.floor((Date.now()-new Date(d))/864e5);
 function login(msg){
- v.innerHTML=`<main class="af"><div class="af-top"><span></span><span class="af-logo">Admin</span><span></span></div><h1>Eventos da Tyuer</h1><p class="af-sub">Entre com a senha da administração.</p><label class="af-field"><input type="password" id="pw" placeholder="Senha" style="width:100%;box-sizing:border-box;border:1px solid #e4e4e4;background:#fafafa;border-radius:999px;padding:0 20px;height:48px;font:400 14px Poppins,sans-serif"></label><p class="af-err">${msg||''}</p><button class="af-btn" id="in">Entrar</button></main>`;
+ v.innerHTML=`<main class="af"><div class="af-top"><span></span><span class="af-logo">Admin</span><span></span></div><h1>Eventos da Arena</h1><p class="af-sub">Entre com a senha da administração.</p><label class="af-field"><input type="password" id="pw" placeholder="Senha" style="width:100%;box-sizing:border-box;border:1px solid #e4e4e4;background:#fafafa;border-radius:999px;padding:0 20px;height:48px;font:400 14px Poppins,sans-serif"></label><p class="af-err">${msg||''}</p><button class="af-btn" id="in">Entrar</button></main>`;
  const go=async()=>{try{await BX.api('admin/login',{method:'POST',body:{password:v.querySelector('#pw').value}});load()}catch{login('Senha incorreta.')}};
  v.querySelector('#in').onclick=go;v.querySelector('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
 }
 async function load(){
- try{events=(await BX.api('admin/tyuer/events')).events}catch(e){return login()}
+ try{events=(await BX.api('admin/arena/events')).events}catch(e){return login()}
  draw();
 }
 function draw(){
  const list=events.filter(e=>filter==='todos'||e.status===filter);
  const chips=['todos','pendente','aprovado','recusado'].map(s=>`<button class="af-chip ${filter===s?'on':''}" data-f="${s}">${s[0].toUpperCase()+s.slice(1)}${s==='todos'?` (${events.length})`:` (${events.filter(e=>e.status===s).length})`}</button>`).join('');
- const img=id=>`<a href="/api/tyuer/image/${id}" target="_blank"><img src="/api/tyuer/image/${id}" alt=""></a>`;
- v.innerHTML=`<main class="af"><div class="af-top"><a class="af-pill" href="/administracao">‹ Admin</a><span class="af-logo">Tyuer</span><a class="af-pill" href="/tyuer/calendario">Testar agendamento</a></div>
- <h1>Eventos da Tyuer</h1><p class="af-sub">Pedidos de agendamento enviados pelas contas. Recusar um pedido libera a data de novo.</p>
+ const img=id=>`<a href="/api/arena/image/${id}" target="_blank"><img src="/api/arena/image/${id}" alt=""></a>`;
+ v.innerHTML=`<main class="af"><div class="af-top"><a class="af-pill" href="/administracao">‹ Admin</a><span class="af-logo">Arena</span><a class="af-pill" href="/arena/calendario">Testar agendamento</a></div>
+ <h1>Eventos da Arena</h1><p class="af-sub">Pedidos de agendamento enviados pelas contas. Recusar um pedido libera a data de novo.</p>
  <div class="af-chips" style="margin-bottom:32px">${chips}</div>
  <div class="ad-list">${list.map(e=>{const x=e.data||{};return `<article class="ad-ev"><div class="ad-head"><h3>${esc(e.name)}</h3><span class="ad-tag ${e.status}">${e.status}</span></div>
  <div class="ad-meta"><b>${fmt(e.event_date)}</b> às <b>${esc(e.event_time)}</b> · conta <b>@${esc(e.username)}</b> (${esc(e.user_name)}, ${days(e.user_created_at)} dias, ${esc(e.email)})<br>
@@ -30,7 +30,7 @@ function draw(){
  <div class="ad-imgs">${img(x.banner_id)}${img(x.photo_id)}${(x.screens||[]).map(img).join('')}</div>
  <div class="ad-btns"><button class="af-pill" data-s="aprovado" data-id="${e.id}">Aprovar</button><button class="af-pill" data-s="pendente" data-id="${e.id}">Pendente</button><button class="af-pill" data-s="recusado" data-id="${e.id}">Recusar</button></div></article>`}).join('')||'<div class="af-warn">Nenhum pedido por aqui.</div>'}</div></main>`;
  v.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;draw()});
- v.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{try{await BX.api('admin/tyuer/events/'+b.dataset.id,{method:'PATCH',body:{status:b.dataset.s}});load()}catch(e){BX.toast(e.message==='date_taken'?'Essa data já tem outro evento ativo.':'Não foi possível atualizar.')}});
+ v.querySelectorAll('[data-s]').forEach(b=>b.onclick=async()=>{try{await BX.api('admin/arena/events/'+b.dataset.id,{method:'PATCH',body:{status:b.dataset.s}});load()}catch(e){BX.toast(e.message==='date_taken'?'Essa data já tem outro evento ativo.':'Não foi possível atualizar.')}});
 }
 load();
 })().catch(e=>console.error(e));

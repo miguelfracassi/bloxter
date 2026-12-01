@@ -47,12 +47,12 @@ const liaRateBuckets = new Map();
 const teamContractBuckets = new Map();
 
 
-// ---------- TYUER: agendamento de eventos ----------
-const TYUER_OPEN_AT = '2026-12-04T11:45:00-03:00';
-const TYUER_MIN_DAYS = 15;
-const tyuerToday = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // dia em Brasília
+// ---------- ARENA: agendamento de eventos ----------
+const ARENA_OPEN_AT = '2026-12-04T11:45:00-03:00';
+const ARENA_MIN_DAYS = 15;
+const arenaToday = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // dia em Brasília
 // Dezembro/2026: só estes dias. Janeiro/2027: sextas e sábados, menos 24 a 31.
-function tyuerDayOk(iso) {
+function arenaDayOk(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   if (!m) return false;
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
@@ -330,30 +330,30 @@ module.exports = async (req, res) => {
       if (!(await featuresFor())[name]) throw new HttpError(403, 'feature_locked');
     };
 
-    // ---------- TYUER: agendamento ----------
-    if (a === 'tyuer') {
+    // ---------- ARENA: agendamento ----------
+    if (a === 'arena') {
       const admin = isAdmin(req) || isAdminPreview(req);
-      const open = Date.now() >= new Date(TYUER_OPEN_AT).getTime();
+      const open = Date.now() >= new Date(ARENA_OPEN_AT).getTime();
       const gate = async () => {
         const uid = need();
-        if (!open && !admin) throw new HttpError(403, 'tyuer_closed');
+        if (!open && !admin) throw new HttpError(403, 'arena_closed');
         const [u] = await sql`SELECT created_at, username, name FROM users WHERE id = ${uid}`;
         const days = Math.floor((Date.now() - new Date(u.created_at).getTime()) / 864e5);
-        if (!admin && days <= TYUER_MIN_DAYS) throw new HttpError(403, 'account_too_new', { days, need: TYUER_MIN_DAYS });
+        if (!admin && days <= ARENA_MIN_DAYS) throw new HttpError(403, 'account_too_new', { days, need: ARENA_MIN_DAYS });
         return { uid, u, days };
       };
       res.setHeader('Cache-Control', 'no-store');
       if (b === 'status' && method === 'GET') {
-        const booked = await sql`SELECT event_date FROM tyuer_events WHERE status <> 'recusado'`;
+        const booked = await sql`SELECT event_date FROM arena_events WHERE status <> 'recusado'`;
         let days = null;
         if (me) {
           const [u] = await sql`SELECT created_at FROM users WHERE id = ${me}`;
           if (u) days = Math.floor((Date.now() - new Date(u.created_at).getTime()) / 864e5);
         }
-        return send({ open, admin, days, need_days: TYUER_MIN_DAYS, eligible: !!me && (admin || (days != null && days > TYUER_MIN_DAYS)), today: tyuerToday(), booked: booked.map((r) => r.event_date) });
+        return send({ open, admin, days, need_days: ARENA_MIN_DAYS, eligible: !!me && (admin || (days != null && days > ARENA_MIN_DAYS)), today: arenaToday(), booked: booked.map((r) => r.event_date) });
       }
       if (b === 'image' && c && method === 'GET') {
-        const [img] = await sql`SELECT user_id, data FROM tyuer_images WHERE id = ${parseInt(c, 10) || 0}`;
+        const [img] = await sql`SELECT user_id, data FROM arena_images WHERE id = ${parseInt(c, 10) || 0}`;
         if (!img || (!admin && img.user_id !== me)) throw new HttpError(404, 'not_found');
         const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(img.data);
         if (!m) throw new HttpError(404, 'not_found');
@@ -365,16 +365,16 @@ module.exports = async (req, res) => {
         const { uid } = await gate();
         const data = readBody(req).data;
         if (typeof data !== 'string' || !/^data:image\/(jpeg|png|webp);base64,/.test(data) || data.length > 2.5e6) throw new HttpError(400, 'invalid_image');
-        const [n] = await sql`SELECT count(*)::int AS total FROM tyuer_images WHERE user_id = ${uid}`;
+        const [n] = await sql`SELECT count(*)::int AS total FROM arena_images WHERE user_id = ${uid}`;
         if (Number(n.total) >= 30) throw new HttpError(409, 'image_limit');
-        const [row] = await sql`INSERT INTO tyuer_images (user_id, data) VALUES (${uid}, ${data}) RETURNING id`;
+        const [row] = await sql`INSERT INTO arena_images (user_id, data) VALUES (${uid}, ${data}) RETURNING id`;
         return send({ id: row.id });
       }
       if (b === 'events' && !c && method === 'POST') {
         const { uid } = await gate();
         const d = readBody(req);
         const date = str(d.date, 10);
-        if (!tyuerDayOk(date) || date <= tyuerToday()) throw new HttpError(400, 'date_unavailable');
+        if (!arenaDayOk(date) || date <= arenaToday()) throw new HttpError(400, 'date_unavailable');
         const time = str(d.time, 5);
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) throw new HttpError(400, 'invalid_time');
         const name = str(d.name, 80);
@@ -398,15 +398,15 @@ module.exports = async (req, res) => {
         const bannerId = parseInt(d.banner_id, 10) || 0;
         const photoId = parseInt(d.photo_id, 10) || 0;
         if (!screens.length || !bannerId || !photoId) throw new HttpError(400, 'images_required');
-        const own = await sql`SELECT id FROM tyuer_images WHERE user_id = ${uid} AND id = ANY(${[...screens, bannerId, photoId]})`;
+        const own = await sql`SELECT id FROM arena_images WHERE user_id = ${uid} AND id = ANY(${[...screens, bannerId, photoId]})`;
         if (own.length !== new Set([...screens, bannerId, photoId]).size) throw new HttpError(400, 'invalid_image');
         if (d.accept_terms !== true) throw new HttpError(400, 'terms_required');
         const data = JSON.stringify({ lineup, contact: lights ? contact : null, screens, admins, mods, banner_id: bannerId, photo_id: photoId, notes: str(d.notes, 800), accept_promo: d.accept_promo === true });
         try {
-          const [row] = await sql`INSERT INTO tyuer_events (user_id, event_date, event_time, name, wants_lights, data) VALUES (${uid}, ${date}, ${time}, ${name}, ${lights}, ${data}) RETURNING id`;
+          const [row] = await sql`INSERT INTO arena_events (user_id, event_date, event_time, name, wants_lights, data) VALUES (${uid}, ${date}, ${time}, ${name}, ${lights}, ${data}) RETURNING id`;
           return send({ ok: true, id: row.id }, 201);
         } catch (err) {
-          if (/tyuer_events_date_uniq|duplicate key/i.test(String(err && err.message))) throw new HttpError(409, 'date_taken');
+          if (/arena_events_date_uniq|duplicate key/i.test(String(err && err.message))) throw new HttpError(409, 'date_taken');
           throw err;
         }
       }
@@ -1152,20 +1152,20 @@ module.exports = async (req, res) => {
         if (!upd.length) throw new HttpError(404, 'not_found');
         return send({ ok: true });
       }
-      // Tyuer: pedidos de evento (/admin/tyuer/eventos).
-      if (b === 'tyuer' && c === 'events' && !d && method === 'GET') {
+      // Arena: pedidos de evento (/admin/arena/eventos).
+      if (b === 'arena' && c === 'events' && !d && method === 'GET') {
         const rows = await sql`
           SELECT e.id, e.event_date, e.event_time, e.name, e.wants_lights, e.status, e.data, e.created_at,
             u.username, u.name AS user_name, u.email, u.created_at AS user_created_at
-          FROM tyuer_events e JOIN users u ON u.id = e.user_id
+          FROM arena_events e JOIN users u ON u.id = e.user_id
           ORDER BY e.event_date ASC, e.id DESC LIMIT 300`;
         return send({ events: rows.map((r) => ({ ...r, data: (() => { try { return JSON.parse(r.data); } catch { return {}; } })() })) });
       }
-      if (b === 'tyuer' && c === 'events' && d && method === 'PATCH') {
+      if (b === 'arena' && c === 'events' && d && method === 'PATCH') {
         const status = str(readBody(req).status, 12);
         if (!['pendente', 'aprovado', 'recusado'].includes(status)) throw new HttpError(400, 'invalid_status');
         try {
-          const upd = await sql`UPDATE tyuer_events SET status = ${status} WHERE id = ${parseInt(d, 10) || 0} RETURNING id`;
+          const upd = await sql`UPDATE arena_events SET status = ${status} WHERE id = ${parseInt(d, 10) || 0} RETURNING id`;
           if (!upd.length) throw new HttpError(404, 'not_found');
         } catch (err) {
           if (err instanceof HttpError) throw err;
