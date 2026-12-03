@@ -957,7 +957,7 @@
   const ICON = {
     people: '<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"8\" r=\"3\"/><path d=\"M3 19v-1a6 6 0 0 1 12 0v1M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4v1\"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>',
-    arena: '<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/></svg>',
+    arena: '<i class=\"symico\" aria-hidden=\"true\"></i>',
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
     msg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12z"/></svg>',
     user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
@@ -1111,7 +1111,7 @@
           <nav class="nav">
             <a href="/home" data-nav="home">${ICON.home}<span class="lbl" data-t="nav.home"></span></a>
             <a href="/search" data-nav="search">${ICON.search}<span class="lbl" data-t="nav.search"></span></a>
-            <a href="/arena" data-nav="arena">${ICON.arena}<span class="lbl">Arena</span></a>
+            <a href="/arena" data-nav="arena">${ICON.arena}<span class="lbl">Mapas Beat</span></a>
             <a href="/notifications" data-nav="notifications">${ICON.bell}<span class="lbl" data-t="nav.notifications"></span><span class="badge" data-badge-notif></span></a>
             <a href="/messages" data-nav="messages">${ICON.msg}<span class="lbl" data-t="nav.messages"></span><span class="badge" data-badge></span></a>
             <a href="${esc(mine)}" data-nav="profile">${ICON.user}<span class="lbl" data-t="nav.profile"></span></a>
@@ -1144,7 +1144,7 @@
         <a href="/settings" data-nav="settings" aria-label="Settings">${ICON.cog}</a>
       </nav>
       <div class="menu-pop" id="menu-pop" hidden role="menu">
-        <a href="/arena" data-nav="arena" role="menuitem">${ICON.arena}<span>Arena</span></a>
+        <a href="/arena" data-nav="arena" role="menuitem">${ICON.arena}<span>Mapas Beat</span></a>
         <a href="/notifications" data-nav="notifications" role="menuitem">${ICON.bell}<span data-t="nav.notifications"></span><span class="badge" data-badge-notif></span></a>
         <a href="/messages" data-nav="messages" role="menuitem">${ICON.msg}<span data-t="nav.conversations"></span><span class="badge" data-badge></span></a>
       </div>`;

@@ -61,6 +61,7 @@
     async calendario(v, ctx) {
       const st = ctx.status, draft = ctx.draft;
       if (!st.open && !st.admin) { location.replace('/arena'); return; }
+      if (!draft.map) { location.replace('/arena'); return; }
       if (!st.eligible) {
         const left = Math.max(1, st.need_days + 1 - (st.days || 0));
         v.innerHTML = shell(0, 'Sua conta ainda é nova', 'Para agendar um evento na Arena, a conta precisa ter mais de 15 dias.', `<div class="af-warn">Sua conta tem ${st.days ?? 0} dia(s). Faltam cerca de ${left} dia(s) para liberar o agendamento.</div>`, '/arena');
@@ -201,7 +202,7 @@
       n.addEventListener('click', async () => {
         n.disabled = true; n.textContent = 'Enviando…'; err.textContent = '';
         try {
-          await BX.api('arena/events', { method: 'POST', body: { date: d.date, time: d.time, lineup: d.lineup, lights: d.lights, contact: d.lights ? d.contact : null, screens: d.screens, admins: d.admins, mods: d.mods, banner_id: (d.banner || [])[0], photo_id: (d.photo || [])[0], name: d.name, notes: d.notes || '', accept_terms: true, accept_promo: !!d.promo } });
+          await BX.api('arena/events', { method: 'POST', body: { map: d.map, date: d.date, time: d.time, lineup: d.lineup, lights: d.lights, contact: d.lights ? d.contact : null, screens: d.screens, admins: d.admins, mods: d.mods, banner_id: (d.banner || [])[0], photo_id: (d.photo || [])[0], name: d.name, notes: d.notes || '', accept_terms: true, accept_promo: !!d.promo } });
           sessionStorage.removeItem(KEY); sessionStorage.setItem('arena_done', fmtDate(d.date));
           location.href = '/arena/congratulations';
         } catch (e) {

@@ -26,7 +26,7 @@ function draw(){
  Line-up: ${(x.lineup||[]).map(esc).join(', ')||'—'}<br>
  Admins no dia: ${(x.admins||[]).map(a=>'@'+esc(a)).join(', ')||'—'} · Moderadores: ${(x.mods||[]).map(a=>'@'+esc(a)).join(', ')||'—'}<br>
  Luzes: ${e.wants_lights?`<b>sim</b> — ${esc(x.contact?.email)} · ${esc(x.contact?.phone)} · ${esc(x.contact?.instagram)}`:'não'}<br>
- Divulgar Bloxter no evento: <b>${x.accept_promo?'sim':'não'}</b>${x.notes?`<br>Obs: ${esc(x.notes)}`:''}</div>
+ Mapa: <b>${x.map==='stadium'?'Beat Stadium':'Arena Bloxter'}</b><br>Divulgar Bloxter no evento: <b>${x.accept_promo?'sim':'não'}</b>${x.notes?`<br>Obs: ${esc(x.notes)}`:''}</div>
  <div class="ad-imgs">${img(x.banner_id)}${img(x.photo_id)}${(x.screens||[]).map(img).join('')}</div>
  <div class="ad-btns"><button class="af-pill" data-s="aprovado" data-id="${e.id}">Aprovar</button><button class="af-pill" data-s="pendente" data-id="${e.id}">Pendente</button><button class="af-pill" data-s="recusado" data-id="${e.id}">Recusar</button></div></article>`}).join('')||'<div class="af-warn">Nenhum pedido por aqui.</div>'}</div></main>`;
  v.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;draw()});

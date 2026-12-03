@@ -48,7 +48,7 @@ const teamContractBuckets = new Map();
 
 
 // ---------- ARENA: agendamento de eventos ----------
-const ARENA_OPEN_AT = '2026-12-04T11:45:00-03:00';
+const ARENA_OPEN_AT = '2026-12-01T00:00:00-03:00';
 const ARENA_MIN_DAYS = 15;
 const arenaToday = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); // dia em Brasília
 // Dezembro/2026: só estes dias. Janeiro/2027: sextas e sábados, menos 24 a 31.
@@ -401,7 +401,8 @@ module.exports = async (req, res) => {
         const own = await sql`SELECT id FROM arena_images WHERE user_id = ${uid} AND id = ANY(${[...screens, bannerId, photoId]})`;
         if (own.length !== new Set([...screens, bannerId, photoId]).size) throw new HttpError(400, 'invalid_image');
         if (d.accept_terms !== true) throw new HttpError(400, 'terms_required');
-        const data = JSON.stringify({ lineup, contact: lights ? contact : null, screens, admins, mods, banner_id: bannerId, photo_id: photoId, notes: str(d.notes, 800), accept_promo: d.accept_promo === true });
+        const map = d.map === 'stadium' ? 'stadium' : 'arena';
+        const data = JSON.stringify({ map, lineup, contact: lights ? contact : null, screens, admins, mods, banner_id: bannerId, photo_id: photoId, notes: str(d.notes, 800), accept_promo: d.accept_promo === true });
         try {
           const [row] = await sql`INSERT INTO arena_events (user_id, event_date, event_time, name, wants_lights, data) VALUES (${uid}, ${date}, ${time}, ${name}, ${lights}, ${data}) RETURNING id`;
           return send({ ok: true, id: row.id }, 201);

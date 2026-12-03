@@ -1351,3 +1351,5 @@ img { display: block; max-width: 100%; }
 .collab-actions .btn { flex: 1; }
 .collab-state { flex: 1 1 100%; color: var(--fg2); font-size: 13px; }
 .collab-actions .collab-state + .btn { flex: 0 0 auto; }
+
+.symico{display:inline-block;width:22px;height:22px;flex:none;background:currentColor;-webkit-mask:url(/img/mapas/simbolo.png) center/contain no-repeat;mask:url(/img/mapas/simbolo.png) center/contain no-repeat}
