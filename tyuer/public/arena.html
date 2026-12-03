@@ -1,4 +1,5 @@
 <!doctype html><html lang="pt-BR" data-theme="light" data-appearance="normal"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff"><title>Mapas Beat · Bloxter</title><link rel="stylesheet" href="/style.css"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet"><style>
+html,body{background:#fff!important}
 .mp{background:#fff;color:#111;min-height:100vh;font-family:Poppins,system-ui,sans-serif;padding:clamp(22px,5vw,48px) 16px 72px}
 .mp-in{max-width:560px;margin:0 auto}
 .mp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:30px}
@@ -28,6 +29,7 @@
 </style></head><body><div id="root"></div><div id="toast" class="toast" role="status"></div><script src="/js/common.js"></script><script>
 (async()=>{
 const v=await BX.init({auth:'required',shell:'app',active:'arena'});if(!v)return;
+const L=()=>{if(document.documentElement.dataset.theme!=='light')document.documentElement.dataset.theme='light'};L();new MutationObserver(L).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 document.title='Mapas Beat · Bloxter';
 const MAPS=[
 {id:'arena',name:'Arena Bloxter',imgs:['/img/mapas/arena-1.jpg','/img/mapas/arena-2.jpg'],desc:'Uma arena fechada, com iluminação predominantemente escura e um palco de pequeno porte, projetada para proporcionar uma experiência mais exclusiva e intimista. Ideal para tours privados, eventos institucionais restritos, apresentações reservadas, encontros especiais ou festas em formato de balada, oferecendo um ambiente sofisticado, discreto e versátil para diferentes tipos de eventos.'},
